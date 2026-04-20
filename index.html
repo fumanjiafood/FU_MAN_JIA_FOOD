@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>订单系统</title>
+</head>
+
+<body>
+
+<h2>订单表</h2>
+
+姓名：<br>
+<input type="text" id="name"><br><br>
+
+电话：<br>
+<input type="text" id="phone"><br><br>
+
+地址：<br>
+<textarea id="address"></textarea><br><br>
+
+<h3>肉干类</h3>
+
+猪肉碎肉干  
+500g RM55 <input type="number" id="p1a" value="0">
+1kg RM108 <input type="number" id="p1b" value="0"><br><br>
+
+鸡肉碎肉干  
+500g RM55 <input type="number" id="p2a" value="0">
+1kg RM108 <input type="number" id="p2b" value="0"><br><br>
+
+切片肉干  
+500g RM70 <input type="number" id="p3a" value="0">
+1kg RM138 <input type="number" id="p3b" value="0"><br><br>
+
+帝王肉干  
+500g RM95 <input type="number" id="p4a" value="0">
+1kg RM188 <input type="number" id="p4b" value="0"><br><br>
+
+<h3>其他产品</h3>
+
+精品肉松 RM30 <input type="number" id="p5" value="0"><br>
+黄金辣味虾米卷 RM22 <input type="number" id="p6" value="0"><br>
+炭烧鸡蛋饼 RM30 <input type="number" id="p7" value="0"><br>
+咸蛋鱼皮 RM23 <input type="number" id="p8" value="0"><br>
+麻辣鱼皮 RM23 <input type="number" id="p9" value="0"><br><br>
+
+<button onclick="calculate()">计算价格</button>
+
+<h3>总重量：<span id="weight">0</span> kg</h3>
+<h3>运费：RM <span id="shipping">0</span></h3>
+<h3>总价：RM <span id="total">0</span></h3>
+
+<button onclick="submitOrder()">提交订单</button>
+
+<script>
+function calculate(){
+
+  // 💰 价格
+  let total =
+    p1a.value*55 + p1b.value*108 +
+    p2a.value*55 + p2b.value*108 +
+    p3a.value*70 + p3b.value*138 +
+    p4a.value*95 + p4b.value*188 +
+    p5.value*30 +
+    p6.value*22 +
+    p7.value*30 +
+    p8.value*23 +
+    p9.value*23;
+
+  // ⚖️ 重量（kg）
+  let weight =
+    p1a.value*0.5 + p1b.value*1 +
+    p2a.value*0.5 + p2b.value*1 +
+    p3a.value*0.5 + p3b.value*1 +
+    p4a.value*0.5 + p4b.value*1 +
+    p5.value*0.3 +
+    p6.value*0.2 +
+    p7.value*0.3 +
+    p8.value*0.2 +
+    p9.value*0.2;
+
+  // 🚚 运费
+  let shipping = 0;
+  if(weight > 0){
+    shipping = 10;
+    if(weight > 1){
+      let extra = Math.ceil((weight - 1) / 0.5);
+      shipping += extra * 3;
+    }
+  }
+
+  let finalTotal = total + shipping;
+
+  document.getElementById("weight").innerText = weight.toFixed(2);
+  document.getElementById("shipping").innerText = shipping;
+  document.getElementById("total").innerText = finalTotal;
+}
+
+function submitOrder(){
+
+  let orderText = `
+猪肉碎肉干 500g: ${p1a.value}
+猪肉碎肉干 1kg: ${p1b.value}
+鸡肉碎肉干 500g: ${p2a.value}
+鸡肉碎肉干 1kg: ${p2b.value}
+切片肉干 500g: ${p3a.value}
+切片肉干 1kg: ${p3b.value}
+帝王肉干 500g: ${p4a.value}
+帝王肉干 1kg: ${p4b.value}
+精品肉松: ${p5.value}
+黄金辣味虾米卷: ${p6.value}
+炭烧鸡蛋饼: ${p7.value}
+咸蛋鱼皮: ${p8.value}
+麻辣鱼皮: ${p9.value}
+`;
+
+  let data = {
+    name: document.getElementById("name").value,
+    phone: document.getElementById("phone").value,
+    address: document.getElementById("address").value,
+    order: orderText,
+    weight: document.getElementById("weight").innerText,
+    shipping: document.getElementById("shipping").innerText,
+    total: document.getElementById("total").innerText
+  };
+
+  fetch("https://script.google.com/macros/s/AKfycbxI0cqpLYejS4tAzGwOf9IttIVlAN5UsftbTnNpe80NSGW98eHLhKlx2z5xWYj2unLp/exec", {
+  method: "POST",
+  body: JSON.stringify(data)
+})
+  .then(res => res.text())
+  .then(res => {
+    alert("订单已成功提交！");
+  });
+
+}
+</script>
+
+</body>
+</html>
